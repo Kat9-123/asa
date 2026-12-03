@@ -15,14 +15,14 @@ fn test_at_path(path: &str) {
             continue;
         }
 
-        info!("Name: {}", input_file.display());
+        println!("Name: {}", input_file.display());
         println!("{}", "-".repeat(80));
 
         let (target, input_file_type, _module) =
             files::get_target_and_module_name(Some(input_file.to_string_lossy().to_string()));
-        let (mut mem, tokens) = files::process_input_file(&target, input_file_type);
+        let (mut mem, tokens) = files::process_input_file::<u16>(&target, input_file_type);
         let result = files::to_text(&mem);
-
+        println!("{result}");
         let sblx_path = input_file.with_extension("sblx");
         let out_path = input_file.with_extension("out");
 

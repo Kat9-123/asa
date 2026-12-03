@@ -1,6 +1,7 @@
 //! Parses command line arguments
 use core::fmt;
 
+use std::fmt::Display;
 use clap::Parser;
 use once_cell::sync::OnceCell;
 
@@ -39,6 +40,25 @@ impl fmt::Display for FeedbackLevel {
     }
 }
 
+#[derive(clap::ValueEnum, Clone, Debug, Default)]
+pub enum TargetArchitecture {
+    #[default]
+    None,
+    CPU,
+}
+impl fmt::Display for TargetArchitecture {
+    fn fmt(&self, fmt: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let s = match self {
+            TargetArchitecture::None => "none".to_owned(),
+            TargetArchitecture::CPU=> "cpu".to_owned(),
+
+        };
+        write!(fmt, "{s}")
+    }
+}
+
+
+
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 pub struct Args {
@@ -53,6 +73,10 @@ pub struct Args {
     ///
     /// .BIN or .SBLX files will be executed
     pub target: Option<String>,
+
+    /// The assembler can target a custom CPU architecture (LINK HERE TODO)
+    #[arg(short = 'a', long, default_value_t = TargetArchitecture::None)]
+    pub target_arch: TargetArchitecture,
 
     /// Level of assembler and runtime feedback. DEBUG is used for assembler debugging!
     ///

@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::{assembler, tokens::Token};
+use crate::{assembler, codegen::Word, error, tokens::Token};
 
 const PLAINTEXT_EXTENSION: &str = "sblx";
 const BINARY_EXTENSION: &str = "bin";
@@ -108,7 +108,7 @@ impl OutputFile {
     }
 }
 
-pub fn to_text(data: &[u16]) -> String {
+pub fn to_text<W: Word>(data: &[W]) -> String {
     let mut text: String = String::new();
     for i in data {
         text.push_str(&i.to_string());
@@ -119,39 +119,37 @@ pub fn to_text(data: &[u16]) -> String {
     text
 }
 
-pub fn from_text(text: &str) -> Vec<u16> {
+pub fn from_text<W: Word>(text: &str) -> Vec<W> {
     text.split_ascii_whitespace()
         .map(|val| {
-            val.parse::<u16>()
-                .unwrap_or_else(|_| crate::error!("Invalid u16 in input file"))
+            W::from_string(val)
+                .unwrap_or_else(|| crate::error!("Invalid number in input file: {}", val))
         })
         .collect()
 }
 
 /// Binary format is in Big Endian
-pub fn to_bytes(data: &[u16]) -> Vec<u8> {
-    let mut u8data: Vec<u8> = Vec::with_capacity(data.len() * 2);
-
-    for i in data {
-        u8data.push((i >> 8) as u8);
-        u8data.push((i & 0xFF) as u8);
+pub fn to_bytes<W: Word>(data: &[W]) -> Vec<u8> {
+    let mut bytes: Vec<u8> = Vec::with_capacity(data.len() * W::BYTE_LENGTH);
+    for word in data {
+        word.push_bytes(&mut bytes);
     }
 
-    u8data
+    bytes
 }
 
 /// Binary format is in Big Endian
-pub fn from_bytes(data: &[u8]) -> Vec<u16> {
-    let mut u16data: Vec<u16> = Vec::with_capacity((data.len() / 2) + 1); // Is +1 necessary
+pub fn from_bytes<W: Word>(data: &[u8]) -> Vec<W> {
+    let chunks = data.chunks_exact(W::BYTE_LENGTH);
 
-    for i in (0..data.len()).step_by(2) {
-        u16data.push(((data[i] as u16) << 8) + (data[i + 1] as u16));
+    if !chunks.remainder().is_empty() {
+        error!("Binary input size is not a multiple of word size");
     }
 
-    u16data
+    chunks.map(W::from_bytes).collect()
 }
 
-pub fn to_file(data: &[u16], output: OutputFile) {
+pub fn to_file<W: Word>(data: &[W], output: OutputFile) {
     let bytes = match output.file_type {
         OutputFileType::Plaintext => to_text(data).as_bytes().to_vec(),
         OutputFileType::Binary => to_bytes(data),
@@ -169,10 +167,10 @@ pub fn to_file(data: &[u16], output: OutputFile) {
 /// The assembler can take three types of input files:
 /// * .sbl files will be assembled
 /// * .bin and .sblx files will only be read
-pub fn process_input_file(
+pub fn process_input_file<W: Word>(
     target: &PathBuf,
     input_file_type: InputFileType,
-) -> (Vec<u16>, Option<Vec<Token>>) {
+) -> (Vec<W>, Option<Vec<Token>>) {
     fn unwrap_contents<T>(contents: Result<T, std::io::Error>, target: &Path) -> T {
         contents.unwrap_or_else(|e| {
             crate::error!("Error reading file: {}. {}", target.display(), e);

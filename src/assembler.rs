@@ -3,12 +3,14 @@ use std::time::Instant;
 
 use log::LevelFilter;
 
+use crate::codegen::Word;
 use crate::println_silenceable;
 use crate::tokens::Token;
 use crate::tokens::TokenVariant;
 use crate::{codegen, lexer, parser};
 
-pub fn assemble(text: &str, path: String) -> (Vec<u16>, Vec<Token>) {
+pub fn assemble<W: Word>(text: &str, path: String) -> (Vec<W>, Vec<Token>) {
+
     println_silenceable!("Assembling {}", path);
 
     let timer = Instant::now();
@@ -33,8 +35,8 @@ pub fn assemble(text: &str, path: String) -> (Vec<u16>, Vec<Token>) {
     println_silenceable!(
         "Size: {}/{}, {:.4}%",
         mem.len(),
-        0xFFFF,
-        (mem.len() as f32 / 0xFFFF as f32) * 100f32
+        W::MAX_VALUE,
+        (mem.len() as f32 / W::MAX_VALUE as f32) * 100f32
     );
     (mem, tokens)
 }
