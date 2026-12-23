@@ -13,8 +13,7 @@ pub fn expand_mults(tokens: &Vec<Token>) -> Vec<Token> {
     while !tokens.finished() {
         if tokens.contains_n_more(1)
             && let TokenVariant::Asterisk = tokens.get_relative(1).variant
-        {
-            if let TokenVariant::DecLiteral { value: count } = &tokens.get_relative(2).variant {
+            && let TokenVariant::DecLiteral { value: count } = &tokens.get_relative(2).variant {
                 for _ in 0..*count {
                     new_tokens.push(tokens.current().clone());
                 }
@@ -22,7 +21,6 @@ pub fn expand_mults(tokens: &Vec<Token>) -> Vec<Token> {
                 continue;
             }
             // its the deref operator
-        }
         new_tokens.push(tokens.current().clone());
         tokens.consume();
     }
@@ -356,7 +354,7 @@ mod tests {
 
     #[test]
     fn test_mult() {
-        let mut input: Vec<Token> = tokens_from_token_variant_vec(vec![
+        let input: Vec<Token> = tokens_from_token_variant_vec(vec![
             (0, TokenVariant::Asterisk),
             (
                 1,
@@ -382,13 +380,13 @@ mod tests {
             (2, TokenVariant::DecLiteral { value: 10 }),
             (2, TokenVariant::DecLiteral { value: 10 }),
         ]);
-        let output = expand_mults(&mut input);
+        let output = expand_mults(&input);
         assert_eq!(output, expected);
     }
 
     #[test]
     fn test_fix_instructions_and_collapse_label_definitions() {
-        let mut input: Vec<Token> = tokens_from_token_variant_vec(vec![
+        let input: Vec<Token> = tokens_from_token_variant_vec(vec![
             (
                 0,
                 TokenVariant::Label {
@@ -475,7 +473,7 @@ mod tests {
                 },
             ),
         ]);
-        let output = fix_instructions_and_collapse_label_definitions(&mut input);
+        let output = fix_instructions_and_collapse_label_definitions(&input);
         assert_eq!(output, expected);
     }
 }

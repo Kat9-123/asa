@@ -1,7 +1,6 @@
 //! Parses command line arguments
 use core::fmt;
 
-use std::fmt::Display;
 use clap::Parser;
 use once_cell::sync::OnceCell;
 

@@ -440,11 +440,10 @@ fn recursive_tokenisation(
             }
 
             if let Some(var) = &variant_to_add {
-                if let TokenVariant::Inclusion { path } = var {
-                    if let Some(mut toks) = include(path, currently_imported, base_dir) {
+                if let TokenVariant::Inclusion { path } = var
+                    && let Some(mut toks) = include(path, currently_imported, base_dir) {
                         result_tokens.append(&mut toks);
                     }
-                }
 
                 if context == Context::None {
                     info.length += 1;

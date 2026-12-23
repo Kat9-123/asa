@@ -1,6 +1,6 @@
 use std::fs;
 
-use log::{LevelFilter, info};
+use log::{LevelFilter};
 use simple_logger::SimpleLogger;
 
 use asa::{feedback::asm_runtime_error, *};

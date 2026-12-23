@@ -59,6 +59,7 @@ pub fn parse(mut tokens: Vec<Token>) -> Vec<Token> {
     }
 
     let mut tokens = fix_instructions_and_collapse_label_definitions(&tokens);
+
     // From this point forwards, memory addresses are fixed.
     if log::max_level() >= LevelFilter::Debug {
         log::debug!("Fixed");

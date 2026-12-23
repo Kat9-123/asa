@@ -2,7 +2,6 @@ use crate::codegen::Word;
 use crate::runtimes::RuntimeError;
 use crossterm::event::KeyCode;
 use std::{
-    num::Wrapping,
     time::{Duration, Instant},
 };
 

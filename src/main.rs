@@ -1,10 +1,5 @@
 use asa::{
-    args::{self},
-    feedback::asm_runtime_error,
-    files::{self, OutputFile},
-    println_silenceable,
-    runtimes::{debugger, interpreter},
-    utils,
+    args::{self}, feedback::asm_runtime_error, files::{self, OutputFile}, println_silenceable, runtimes::{debugger, interpreter}, utils,
 };
 use simple_logger::SimpleLogger;
 use std::time::Instant;
@@ -23,7 +18,7 @@ fn main() {
     let output_file = OutputFile::new(&args::get().output, module.clone());
 
     // Assembly or file reading
-    let (mut mem, tokens) = files::process_input_file::<u8>(&target, input_file_type);
+    let (mut mem, tokens) = files::process_input_file::<u16>(&target, input_file_type);
 
     // Output
     if let Some(output) = output_file {
@@ -40,7 +35,12 @@ fn main() {
 
     if args::get().debugger {
         if let Some(tokens) = tokens {
-            //debugger::run_with_debugger(&mut mem, &tokens);
+            let mut debugger_mem = Vec::with_capacity(mem.len());
+            for word in mem {
+                debugger_mem.push(((word as i8) as i16) as u16);
+            }
+
+            debugger::run_with_debugger(&mut debugger_mem, &tokens);
             return;
         } else {
             log::error!("Can't run .SBLX or .BIN files with the debugger");

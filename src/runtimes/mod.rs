@@ -21,12 +21,11 @@ pub enum RuntimeError {
 pub fn get_key() -> KeyCode {
     enable_raw_mode().unwrap();
     loop {
-        if let Ok(Event::Key(event)) = read() {
-            if event.kind == KeyEventKind::Press {
+        if let Ok(Event::Key(event)) = read()
+            && event.kind == KeyEventKind::Press {
                 disable_raw_mode().unwrap();
 
                 return event.code;
             }
-        }
     }
 }

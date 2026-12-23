@@ -3,7 +3,7 @@
 use std::fmt::Display;
 
 use crate::{
-    asm_error, asm_warn, terminate,
+    asm_error, terminate,
     tokens::{Token, TokenVariant},
 };
 
@@ -67,8 +67,8 @@ impl Word for u8 {
 impl Word for u16 {
     const MAX_VALUE: usize = 0xFFFF;
     const BYTE_LENGTH: usize = 2;
-    const IO_ADDR: usize = 0xFF;
-    const DEBUG_ADDR: usize = 0xFE;
+    const IO_ADDR: usize = 0xFFFF;
+    const DEBUG_ADDR: usize = 0xFFFE;
 
     fn from_int(value: i32) -> Option<Self> {
         if value < -0xFFFF || value > 0xFFFF {

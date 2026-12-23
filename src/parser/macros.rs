@@ -144,15 +144,14 @@ pub fn read_macros(tokens: &[Token]) -> (Vec<Token>, HashMap<String, Macro>) {
                     if internal_scope_tracker > 0 {
                         continue;
                     }
-                    if let TokenVariant::Label { name } = &tokens[i - 1].variant {
-                        if !name.ends_with('?') {
+                    if let TokenVariant::Label { name } = &tokens[i - 1].variant
+                        && !name.ends_with('?') {
                             asm_warn!(
                                 &token.info,
                                 "Label definitions in non-scoped macros are very dangerous, though it is acceptable if the label being defined is a macro parameter",
                             );
                             asm_hint!("Use '{{' and '}}' instead of '[' and ']'");
                         }
-                    }
                 }
                 // Special case for labels defined in macros, because of macro
                 // hygiene
@@ -193,16 +192,14 @@ pub fn read_macros(tokens: &[Token]) -> (Vec<Token>, HashMap<String, Macro>) {
                     let mac = cur_macro.as_mut().unwrap();
 
                     // For macros not bound by scope we remove the newlines around [ and ]
-                    if !mac.body.is_empty() {
-                        if let TokenVariant::Linebreak = mac.body[0].variant {
+                    if !mac.body.is_empty()
+                        && let TokenVariant::Linebreak = mac.body[0].variant {
                             mac.body.remove(0);
                         }
-                    }
-                    if !mac.body.is_empty() {
-                        if let TokenVariant::Linebreak = mac.body[mac.body.len() - 1].variant {
+                    if !mac.body.is_empty()
+                        && let TokenVariant::Linebreak = mac.body[mac.body.len() - 1].variant {
                             mac.body.remove(mac.body.len() - 1);
                         }
-                    }
 
                     macros.insert(mac.name.clone(), cur_macro.unwrap());
                     cur_macro = None;
