@@ -35,7 +35,6 @@ pub fn grab_braced_label_definitions(tokens: Vec<Token>) -> Vec<Token> {
                     "Unexpected token, expected a label or literal"
                 ),
             };
-
             updated_tokens.push(Token::with_info(
                 // take the info of the value pointed at
                 TokenVariant::BracedLabelDefinition {
@@ -74,6 +73,7 @@ pub fn assign_addresses_to_labels(tokens: &[Token]) -> Vec<HashMap<String, (usiz
 
         current_scope.insert(name.clone(), (address, info.clone()));
     }
+
     // Every element is a scope, every scope has a hashmap with labels defined in that scope
     let mut scopes: Vec<HashMap<String, (usize, Info)>> = vec![HashMap::new()];
     let mut address: usize = 0;
@@ -176,12 +176,14 @@ pub fn resolve_labels_and_relatives(
                 );
                 token.variant = TokenVariant::DecLiteral { value: val as i32 };
             }
-            TokenVariant::BracedLabelDefinition { name, data } => {
+            TokenVariant::BracedLabelDefinition { name: _, data } => {
                 let value = match data {
+                    // (label -> val)
                     IntOrString::Int(val) => *val,
-                    IntOrString::Str(..) => {
+                    // (label -> referenced_label)
+                    IntOrString::Str(referenced_label_name) => {
                         let (val, _) = find_label(
-                            name,
+                            referenced_label_name,
                             scoped_label_table,
                             &current_scope_indexes,
                             &token.info,
