@@ -279,6 +279,41 @@ fn generate_macro_body(
                     }
                 }
             }
+            TokenVariant::BracedLabelDefinition { name: left_hand_name, data: IntOrString::Str(name) } => {
+                let hygenic_name = if current_macro.labels_defined_in_macro.contains(name) {
+                    format!("?{}?{}", current_macro.name, name) // MACRO HYGIENE HACK
+                } else {
+                    name.clone()
+                };
+
+                let label_as_token = param_to_arg_map.get(&hygenic_name);
+
+                let data:IntOrString = match label_as_token {
+                    Some(t) => match t {
+                        TokenOrTokenVec::Tok(t) => {
+                            match &t.variant {
+                                TokenVariant::Label { name } => IntOrString::Str(name.clone()),
+                                TokenVariant::DecLiteral { value } => IntOrString::Int(*value),
+                                _ => todo!()
+                            }
+                        }
+                        TokenOrTokenVec::TokVec(_) => {
+                            todo!()
+                        }
+                    },
+                    None => {
+                        IntOrString::Str(hygenic_name)
+                    }
+                };
+                let mut origin_info = context.clone();
+                origin_info.push(base_body_token.info.clone());
+
+                body.push(Token {
+                    info: base_body_token.info.clone(),
+                    variant: TokenVariant::BracedLabelDefinition { name: left_hand_name.clone(), data },
+                    origin_info,
+                });
+            }
             _ => {
                 let mut c = base_body_token.clone();
                 c.origin_info = context.clone();

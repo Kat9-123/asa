@@ -1,0 +1,16 @@
+
+@Mac1 l_aaa? {
+    (Z -> l_aaa?) -= Z l_aaa?
+    Z
+}
+
+!Mac1 15
+
+@Mac2 aaa? {
+    (Z -> aaa?) -= Z aaa?
+    Z
+}
+
+!Mac2 appel
+
+appel -> 11
