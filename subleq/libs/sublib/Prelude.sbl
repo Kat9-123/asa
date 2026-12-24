@@ -1,13 +1,15 @@
 **
  ; Most basic macros that every project should have
 **
+; Z    -> 0  Temp register, use discouraged
+; ZERO    -> 0  Always empty register
 
-#sublib/Symbols.sbl
+@Start .entry_address? [ (Z -> 0) -= (ZERO -> 0) (_ASM -> .entry_address?)]
 
-@Halt [ W -= W !IO ]
+@Halt [ ZERO -= ZERO !IO ]
 
-@Jump .address? [ W -= W .address? ]
-@J    .address? [ W -= W .address? ]
+@Jump .address? [ ZERO -= ZERO .address? ]
+@J    .address? [ ZERO -= ZERO .address? ]
 
 @Clear a? [ a? -= a? ]
 @Clr   a? [ a? -= a? ]
@@ -23,16 +25,16 @@
 }
 
 @Copy from? to? [
-    !Clr Z
-    !Clr to?
+    Z -= Z
+    to? -= to?
 
     Z   -= from?
     to? -= Z
 ]
 
 @Cpy from? to? [
-    !Clr Z
-    !Clr to?
+    Z -= Z
+    to? -= to?
 
     Z   -= from?
     to? -= Z
@@ -46,7 +48,6 @@
     Z   -= from
     to? -= Z
 
-    
 }
 
 ; a += b
@@ -105,7 +106,7 @@
         s_body?
 
         i -= ONE .fin
-        W -= W .loop
+        ZERO -= ZERO .loop
     .fin ->
     .Sublib::break ->
     }
@@ -119,7 +120,7 @@
         s_body?
 
         i -= ONE .fin
-        W -= W .loop
+        ZERO -= ZERO .loop
 
     i -> 0
     L_TIMES -> l_times?
@@ -135,7 +136,7 @@
     .Sublib::continue ->
     .loop ->
         s_body?
-        W -= W .loop
+        ZERO -= ZERO .loop
     .Sublib::break ->
     }
 ]

@@ -1,0 +1,42 @@
+!Start .loop
+#cpulib/Registers
+
+#cpulib
+
+#sublib/Prelude.sbl
+#ASM
+
+
+a -> 0
+b -> 0
+result -> 0
+i -> 20
+.loop ->
+    !ASM::Breakpoint
+    !Clear a
+    !Copy p_fib p_a
+    p_a -= ONE
+    a -= (p_a -> 0)
+
+    !Clear b
+    !Copy p_fib p_b
+    b -= (p_b -> 0)
+
+    !Clear result
+    result -= a
+    result -= b
+
+    p_fib -= N_ONE
+
+    !Copy p_fib p_result
+    !Clear Z
+    Z -= result
+    (p_result -> 0) -= Z
+
+    i -= ONE
+    Z -= Z
+    i -= Z -1
+    Z -= Z .loop
+
+
+p_fib -> $2 1 1 0 * 20
